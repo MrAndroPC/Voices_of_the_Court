@@ -1149,14 +1149,15 @@ clipboardListener.on('VOTC:IN', async () =>{
                 await conversation.generateAIsMessages(); // Trigger a single generation cycle for the queued messages
             }
 
-        } catch (err) {
-            console.error("Error during VOTC:IN setup:", err);
-            isConversationReady = false; // Ensure state is correct on failure
-            if(chatWindow.isShown){
-                chatWindow.window.webContents.send('error-message', err);
-            }
-        }
-    });
+       } catch (err) {
+          console.error("Error during VOTC:IN setup:", err);
+          isConversationReady = false;
+          if(chatWindow.isShown){
+             const msg = err instanceof Error ? err.message : (err ? String(err) : 'An error occurred.');
+             chatWindow.window.webContents.send('error-message', msg);
+         }
+      }
+ });
 
     // 2. Show the window, which will trigger the 'chat-window-ready' event from the renderer.
     chatWindow.show();
@@ -1451,10 +1452,11 @@ ipcMain.on('message-send', async (e, message: Message) =>{
         try {
             await conversation.generateAIsMessages();
         } catch (err) {
-            console.error('Error during message generation:', err);
-            if (chatWindow && chatWindow.window && !chatWindow.window.isDestroyed()) {
-                chatWindow.window.webContents.send('error-message', err);
-            }
+           console.error('Error during message generation:', err);
+           if (chatWindow && chatWindow.window && !chatWindow.window.isDestroyed()) {
+               const msg = err instanceof Error ? err.message : (err ? String(err) : 'An error occurred.');
+               chatWindow.window.webContents.send('error-message', msg);
+          }
         }
     } else {
         console.log('Conversation not ready. Queuing message.');
